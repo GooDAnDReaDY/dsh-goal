@@ -12,3 +12,6 @@ docs/plans/
 .planning/
 _TXIHS*
 .commandcode/
+
+# local worktrees are not project files (#227)
+.worktrees/
