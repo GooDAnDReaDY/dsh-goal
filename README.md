@@ -60,11 +60,11 @@ Without an autonomous tracking framework, agents can lose context across turns, 
 * 🎯 **Sticky Top Goal Banner**: Pinned header over composer dock with live elapsed timer (`• 2s`, `• 1m 45s`), real-time status badge (`RUNNING`, `PAUSED`, `COMPLETED`), active goal title, and control actions.
 * ⏸️ **Play / Pause / Resume / Cancel**: Instantly pause the autonomous loop or resume execution on demand via buttons or `/goal` command.
 * 📋 **Milestone Breakdown & ETA**: Interactive checklist showing sub-tasks, completion status (`pending`, `in_progress`, `completed`, `failed`), progress bar, and dynamic completion ETA.
-* 🌐 **Multi-Language Auto-Detection (*Added in v0.1.9*)**: Prompt injection, autonomous follow-ups, and UI badges automatically follow the user's input language (English by default, Chinese, or Russian when entered in Cyrillic).
+* 🌐 **Multi-Language Support (*Added in v0.1.9*)**: Prompt injection, autonomous follow-ups, and UI badges follow English (`en`) and Chinese (`zh`) automatically. Russian UI is provided by the separate `@goodandready/dsh-russian-lang` translation plugin when installed.
 * 🔘 **Quick Launch Button (*Added in v0.1.8*)**: Fast goal launcher docked above the message input with instant objective prompt modal. Toggleable in settings.
 * 📊 **Token Usage Tracking & Markdown Export (*Added in v0.1.7*)**: Accumulated prompt, completion, and total tokens tracked per session with one-click Markdown summary export.
 * 🤖 **Autonomous Agent Contract**: Provides `goal_set_milestones`, `goal_update_progress`, and `goal_finish` tools directly to the agent.
-* 🔄 **Core DSH Goal Tools Interception (*Added in v0.1.10*)**: Seamless drop-in compatibility for models calling built-in DSH goal tools (`update_goal`, `get_goal`, `create_goal`). Intercepts actions (`complete`, `pause`, `resume`, `edit`, `blocked`), bypasses rigid authority restrictions that caused crashes (`complete and blocked require a direct human turn`), and routes all state updates directly to GoalEngine.
+* 🔄 **Core Goal Compatibility**: Preserves the native core goal tools (`update_goal`, `get_goal`, `create_goal`) without shadowing or duplicating them. Addon tools use the `goal_*` namespace and synchronize state with core `GoalService` in companion mode or with the standalone engine.
 * 🛡️ **Safety Guardrails**: Configurable `maxIterations` safety limit and Smart Progress Guard to catch and pause idle turns without progress.
 * 🔔 **Web Audio Chimes**: Pleasant synthesized audio feedback on goal completion or failure via Web Audio API.
 
@@ -122,26 +122,21 @@ Zero external dependency core managing session goals, milestone states, elapsed 
   $$\text{ETA} = \frac{\text{elapsed}}{\text{completedMilestones}} \times \text{remainingMilestones}$$
 * **Low-Latency State Serialization**: Synchronous debounced atomic file persistence to prevent data loss on crashes.
 
-### 2. `lib/command-handler.js` — Slash Commands
-Handles `/goal` commands and subcommands:
-* `/goal <objective>`: Starts a new autonomous goal.
-* `/goal pause`: Pauses current goal and halts agent turn.
-* `/goal resume`: Resumes execution and triggers agent continuation.
-* `/goal clear`: Resets session goal to IDLE.
-* `/goal`: Shows status, elapsed time, ETA, iterations, tokens, and active milestones.
+### 2. Slash Commands (Native Core)
+The `/goal` slash command and core goal lifecycle are owned by DeepSeek Harness (`@deepseek-ai/dsh-goal`). This addon does not register a conflicting `/goal` command; it augments active goals with milestone/checklist tools, REST/SSE routes, diagnostics, and UI controls.
 
 ### 3. `lib/index.js` — DSH Cordis Lifecycle Coordinator
 * Registers REST API endpoints (`GET /dsh-goal/state`, `POST /dsh-goal/action`, `GET /dsh-goal/events` SSE stream).
 * Subscribes to `turn/end` for zero-latency turn-to-turn auto-drive using `setImmediate`.
 * Listens to `approval/asked` to automatically pause goal when operator confirmation is needed.
 * Registers agent tools: `goal_set_milestones`, `goal_update_progress`, `goal_finish`.
-* Seamlessly shadows core DSH goal tools: `update_goal`, `get_goal`, `create_goal` with zero collision and full `GOAL_OUTPUT` schema compliance.
+* Keeps core DSH goal tools (`update_goal`, `get_goal`, `create_goal`) untouched; provides addon tools (`goal_milestones`, `goal_checklist`, `goal_set_milestones`, `goal_update_progress`, `goal_finish`, `goal_ask_operator`, `goal_spawn_subgoal`).
 
 ### 4. `lib/client.js` — Frontend Web UI
 * **Sticky Top Banner**: Mounts via slot `conversation.input.dock` with live timer, status badge, pause/resume, and details button.
 * **Goal Details Modal**: Full milestone list, progress bar, token statistics, and 📋 Markdown Report Copy.
 * **Quick Launch Button**: Floating launcher for rapid goal formulation without typing slash commands.
-* **Plugin Settings Card**: Schemastery-backed settings UI registered via `settings.plugin.item`.
+* **Plugin Settings Card**: Schemastery-backed settings UI registered via `plugins.item` and `plugins.row.config`.
 
 ### 5. Two-Phase Goal Execution: Plan Mode ⇄ Act Mode (#162)
 
@@ -166,10 +161,17 @@ Handles `/goal` commands and subcommands:
 - **Standalone Mode**: Full autonomous goal execution engine with sub-milestones, HITL tools, budget guards, and diff visualizer. Runs out of the box with zero external companion dependencies.
 - **Companion Mode**: Augments the official `@deepseek-ai/dsh-goal` plugin and `@deepseek-ai/dsh-token-meter` with rich milestones, drawer UI, and token metrics.
   - Optional peer dependencies declared in `package.json`:
-    - `@deepseek-ai/dsh-goal: ^0.1.7-rc.2 || ^0.2.0-rc.1` (optional)
-    - `@deepseek-ai/dsh-token-meter: ^0.1.7-rc.2 || ^0.2.0-rc.1` (optional)
+    - `@deepseek-ai/dsh-goal: ^0.1.7-rc.2 || ^0.2.0-rc.1 || >=0.3.0-alpha.1 <0.4.0-0` (optional)
+    - `@deepseek-ai/dsh-token-meter: ^0.1.7-rc.2 || ^0.2.0-rc.1 || >=0.3.0-alpha.1 <0.4.0-0` (optional)
 
 ---
+
+## Requirements
+
+- DeepSeek Harness (DSH) with the bundled web server and Web UI; supported `engines.dsh` range: `>=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0`.
+- Node.js 20 or newer (the DSH runtime is sufficient).
+- Optional companion services `@deepseek-ai/dsh-goal` and `@deepseek-ai/dsh-token-meter`; standalone mode works without them.
+- A local workspace directory; verification commands run without a shell in a sanitized environment.
 
 ## 📦 Installation
 
@@ -251,6 +253,16 @@ dsh-goal:
 | `maxTokenBudget` | `number` | `0` | Safety token ceiling (0 = disabled); triggers soft-pause when exceeded |
 | `budgetWarningThreshold` | `number` | `80` | Percentage of budget consumed before warning model to wrap up |
 | `autoCheckpointOnMilestone` | `boolean` | `false` | Automatically create git snapshot commits upon milestone completion |
+| `enableLiveActivityFeed` | `boolean` | `true` | Show live activity feed in goal details |
+| `enablePreplanning` | `boolean` | `true` | Generate pre-plan draft before execution |
+| `autoBranchOnGoalStart` | `boolean` | `true` | Create isolated git branch on goal start |
+| `enablePostGoalRetrospective` | `boolean` | `true` | Generate retrospective analytics after completion |
+| `autoScaleBudgetNearCompletion` | `boolean` | `false` | Auto-extend token budget near completion |
+| `enableTemplatesDrawer` | `boolean` | `true` | Enable engineering templates drawer |
+| `enableMilestoneDependencies` | `boolean` | `true` | Enforce milestone dependency ordering |
+| `soundScheme` | `string` | `default` | Sound scheme: default, minimal, retro |
+| `enableVoiceAnnouncements` | `boolean` | `false` | Enable voice announcements |
+| `storagePath` | `string` | `''` | Optional custom state storage path |
 | `standaloneMode` | `boolean` | `false` | Force standalone GoalEngine execution instead of native core GoalService addon |
 
 ---
@@ -267,22 +279,15 @@ npm test
 
 ---
 
-## 📦 Release Notes
+## Visual verification
 
-### v0.2.6
-- **Token Budget Guard**: Safety ceiling with proactive model guidance at threshold (default 80%) and soft pause (`PAUSED_BUDGET_EXCEEDED`) with 1-click +50k extension.
-- **Sub-milestones & Checklists**: Granular sub-tasks per milestone (`checklist: [{ text, done }]`) with real-time UI toggling and model prompt synchronization.
-- **Auto Git Checkpoints**: Optional automatic git snapshotting upon milestone completion with one-click rollback in the details modal.
-- **Run Artifact Export**: One-click export of structured execution runs to `.dsh/goals/<timestamp>-<slug>.md` (with `.dsh/` git-ignored).
-- **Compact Dock Mode**: Minimizable dock banner switching to sleek status pill, state persisted in `localStorage`.
+![Visual verification of @goodandready/dsh-goal v0.2.52](media/visual-verification.png)
 
-### v0.2.3
-- **Auto-Updater**: Integrated one-click update API endpoint at `/api/dsh-goal/update` with fail-closed origin checks.
-- **Modular Architecture**: Decomposed server codebase into focused submodules (<600 lines each) for routes, tools, store, reports, and updater.
-- **Strict i18n Separation**: Purged hardcoded internal Russian strings/branches from `lib/*.js`; canonical English and Chinese core with Russian provided via `@goodandready/dsh-russian-lang`.
-- **Reliability & Resilience**: Eliminated all empty catch blocks, added contextual logging on deferred tool completions, and prune dead SSE streams on error.
-- **Design System Fidelity**: Replaced foreign CSS classes and hardcoded RGBA colors with native DSH theme design tokens (`--dsw-alias-*`).
-- **Settings Scope Protection**: Resolved null/loading status handling in the settings card to prevent false `ready` state.
+Captured from the isolated DSH test server in Light theme: the Configure settings page (all managed fields including advanced settings, version v0.2.52) and the Quick Launch modal in companion mode (Plan Mode hidden).
+
+## Version History
+
+See [CHANGELOG.md](CHANGELOG.md) for the complete release history.
 
 ## 📄 License
 

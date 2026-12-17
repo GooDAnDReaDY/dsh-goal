@@ -1,6 +1,6 @@
 {
   "name": "@goodandready/dsh-goal",
-  "version": "0.2.51",
+  "version": "0.2.52",
   "description": "Core Goal Addon (Token Budget, Milestones, Git Snapshots & Retrospective Reports) for DeepSeek Harness",
   "type": "module",
   "main": "./lib/index.js",
@@ -15,7 +15,9 @@
     "README.md",
     "README.ru.md",
     "README.zh.md",
+    "CHANGELOG.md",
     "cordis.patch.yml",
+    "media/visual-verification.png",
     "LICENSE"
   ],
   "scripts": {
