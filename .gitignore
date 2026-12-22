@@ -15,3 +15,4 @@ _TXIHS*
 
 # local worktrees are not project files (#227)
 .worktrees/
+openwiki/

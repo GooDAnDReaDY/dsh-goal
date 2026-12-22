@@ -1,3 +1,8 @@
+## 0.2.55 (2026-12-22)
+
+### Fixed
+- Updater CLI working directory fallback honors DSH_HOME instead of always using ~/.dsh.
+
 ## 0.2.54 (2026-12-22)
 
 ### Fixed
