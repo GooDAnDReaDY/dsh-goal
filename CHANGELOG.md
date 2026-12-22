@@ -1,3 +1,8 @@
+## 0.2.54 (2026-12-22)
+
+### Fixed
+- Retrospective section no longer dropped by `completionTokens` ReferenceError (#242).
+
 # Changelog
 ## 0.2.53 (2026-12-19)
 
