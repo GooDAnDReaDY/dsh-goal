@@ -137,7 +137,7 @@ graph LR
 
 ## 环境要求
 
-- DeepSeek Harness (DSH) 及内置 Web 服务器与 Web UI；支持的 `engines.dsh` 范围：`>=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0`。
+- DeepSeek Harness (DSH) 及内置 Web 服务器与 Web UI；支持的 `engines.dsh` 范围：`>=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0`。
 - Node.js 20 或更高版本（使用 DSH 内置运行时即可）。
 - 可选 companion 服务 `@deepseek-ai/dsh-goal` 和 `@deepseek-ai/dsh-token-meter`；standalone 模式无需它们即可运行。
 - 本地工作目录；验收命令在无 shell 的净化环境中运行。

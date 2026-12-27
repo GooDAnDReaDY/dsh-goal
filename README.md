@@ -168,7 +168,7 @@ The `/goal` slash command and core goal lifecycle are owned by DeepSeek Harness 
 
 ## Requirements
 
-- DeepSeek Harness (DSH) with the bundled web server and Web UI; supported `engines.dsh` range: `>=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0`.
+- DeepSeek Harness (DSH) with the bundled web server and Web UI; supported `engines.dsh` range: `>=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0`.
 - Node.js 20 or newer (the DSH runtime is sufficient).
 - Optional companion services `@deepseek-ai/dsh-goal` and `@deepseek-ai/dsh-token-meter`; standalone mode works without them.
 - A local workspace directory; verification commands run without a shell in a sanitized environment.
