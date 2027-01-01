@@ -1,3 +1,9 @@
+## 0.2.58 (2027-01-01)
+
+### Fixed
+- Goal start/nudge/resume/intervene no longer crashes the DSH Host on DSH 0.4 (`TypeError: Cannot read properties of undefined (reading 'provider')`): `resumeActiveAgent` delivers prompts through the agent inbox API (`steer()` → `followup()` → `send(message, 'next-turn', true)`) as a well-formed `UserMessage` instead of calling the private `step(prompt)`; empty prompts are a no-op (#274, GitHub #3).
+- Added `lib/agent-inbox.js` prompt-message helpers and regression tests for inbox delivery, fallbacks, unsupported agents, and start/nudge/resume actions.
+
 ## 0.2.57 (2026-12-27)
 
 ### Compatibility
